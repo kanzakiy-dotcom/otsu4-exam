@@ -23,7 +23,11 @@ export default defineConfig({
             return 'vendor-icons';
           }
           if (id.includes('/src/data/questions/') || id.includes('\\src\\data\\questions\\')) {
-            return 'data-questions';
+            if (/year_202[456]/.test(id)) return 'data-questions-recent';
+            if (/year_202[123]/.test(id)) return 'data-questions-mid';
+            if (/year_20(17|18|19|20)/.test(id)) return 'data-questions-archive';
+            if (/mock_0[123]/.test(id)) return 'data-questions-mocks';
+            return 'data-questions-index';
           }
           if (id.includes('/src/data/studyGuide') || id.includes('\\src\\data\\studyGuide')) {
             return 'data-study-guide';

@@ -55,18 +55,33 @@ const ASK_INCORRECT_SINGLE_REGEX =
   /(?:誤っているもの|誤ったもの|誤りはどれ|不適当なもの|適当でないもの|適切でないもの|当てはまらないもの|該当しないもの|誤りであるもの)(?!の組合せ)/;
 
 describe('全問題セット・メタデータ整合性監査 (QUESTION_SETS / ALL_QUESTIONS)', () => {
-  it('初期リリース必須3セット（year-2026 / year-2025 / mock-01）が収録され、総問題数がセット合計と一致する', () => {
+  it('過去10年分（2017〜2026年度）＋予想模試3回（全13セット・455問）が収録され、総問題数がセット合計と一致する', () => {
     const setIds = QUESTION_SETS.map((s) => s.setId);
-    expect(setIds).toContain('year-2026');
-    expect(setIds).toContain('year-2025');
-    expect(setIds).toContain('mock-01');
+    const requiredSetIds = [
+      'year-2026',
+      'year-2025',
+      'year-2024',
+      'year-2023',
+      'year-2022',
+      'year-2021',
+      'year-2020',
+      'year-2019',
+      'year-2018',
+      'year-2017',
+      'mock-01',
+      'mock-02',
+      'mock-03',
+    ];
+    for (const id of requiredSetIds) {
+      expect(setIds).toContain(id);
+    }
+    expect(QUESTION_SETS.length).toBe(13);
     expect(new Set(setIds).size).toBe(setIds.length);
 
     const expectedTotal = QUESTION_SETS.reduce((sum, s) => sum + s.questions.length, 0);
     expect(ALL_QUESTIONS.length).toBe(expectedTotal);
-    // ステップ1時点で3セット×35問＝105問以上を保証
-    expect(ALL_QUESTIONS.length).toBeGreaterThanOrEqual(105);
-    expect(Object.keys(QUESTION_BY_ID).length).toBe(ALL_QUESTIONS.length);
+    expect(ALL_QUESTIONS.length).toBe(455);
+    expect(Object.keys(QUESTION_BY_ID).length).toBe(455);
   });
 
   it('各セットが本試験構成（35問・法令15/物化10/性消10・問1〜35連番）とメタ情報に完全一致する', () => {
