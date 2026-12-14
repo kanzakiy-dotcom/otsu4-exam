@@ -1,0 +1,18 @@
+{
+  "name": "乙4合格ナビ｜乙種第4類危険物取扱者 試験対策",
+  "short_name": "乙4合格ナビ",
+  "description": "乙種第4類危険物取扱者試験の1問1答・本番模試・弱点分析・赤シート要点暗記が完結する学習アプリ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#c2410c",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
