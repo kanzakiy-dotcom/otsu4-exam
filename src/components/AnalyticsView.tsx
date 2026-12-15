@@ -370,23 +370,23 @@ export function AnalyticsView({
                 <MockScoreSvgChart results={chartMocks} />
 
                 <div className="table-scroll">
-                  <table className="data-table" style={{ minWidth: 620 }}>
+                  <table className="data-table data-table-compact" style={{ minWidth: 460 }}>
                     <thead>
                       <tr>
-                        <th>受験日時</th>
+                        <th className="sticky-col">受験日時</th>
                         <th>模試セット</th>
                         <th>法令</th>
-                        <th>物理・化学</th>
-                        <th>性質・消火</th>
+                        <th>物化</th>
+                        <th>性消</th>
                         <th>総合</th>
-                        <th>所要時間</th>
+                        <th>時間</th>
                         <th>合否</th>
                       </tr>
                     </thead>
                     <tbody>
                       {mockExamResults.map((m) => (
                         <tr key={m.id}>
-                          <td className="tabular-nums">
+                          <td className="tabular-nums sticky-col">
                             {new Date(m.takenAt).toLocaleDateString('ja-JP')}
                           </td>
                           <td>{m.setLabel}</td>

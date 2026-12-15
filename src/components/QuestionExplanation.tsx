@@ -1,6 +1,7 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { CHOICE_LABELS } from '../constants/exam';
 import type { Question } from '../types/exam';
+import { RichText } from './RichText';
 
 interface QuestionExplanationProps {
   question: Question;
@@ -54,7 +55,7 @@ export function QuestionExplanation({ question, selectedIndex }: QuestionExplana
         <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent)', marginBottom: 4 }}>
           全体の要点解説
         </div>
-        {question.explanation}
+        <RichText text={question.explanation} />
       </div>
 
       {/* 全5選択肢の詳細解説 */}
@@ -89,9 +90,11 @@ export function QuestionExplanation({ question, selectedIndex }: QuestionExplana
                   borderBottom: '1px dashed var(--border-color)',
                 }}
               >
-                {choiceText}
+                <RichText text={choiceText} />
               </div>
-              <div>{question.choiceExplanations[idx]}</div>
+              <div>
+                <RichText text={question.choiceExplanations[idx]} />
+              </div>
             </div>
           );
         })}

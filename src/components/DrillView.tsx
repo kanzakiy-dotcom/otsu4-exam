@@ -22,6 +22,7 @@ import {
 } from '../utils/analytics';
 import { playCorrectSound, playIncorrectSound } from '../utils/sound';
 import { QuestionExplanation } from './QuestionExplanation';
+import { RichText } from './RichText';
 
 interface DrillViewProps {
   questions: Question[];
@@ -293,7 +294,7 @@ export function DrillView({
           </div>
 
           <div className="question-text">
-            Q{currentIndex + 1}. {q.questionText}
+            Q{currentIndex + 1}. <RichText text={q.questionText} />
           </div>
 
           <div className="choice-list">
@@ -317,7 +318,9 @@ export function DrillView({
                   onClick={() => handleSelectChoice(choiceIdx)}
                 >
                   <span className="choice-num">{CHOICE_LABELS[idx]}</span>
-                  <span>{choice}</span>
+                  <span>
+                    <RichText text={choice} />
+                  </span>
                 </button>
               );
             })}

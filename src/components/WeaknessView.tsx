@@ -17,6 +17,7 @@ import {
 } from '../utils/analytics';
 import { playCorrectSound, playIncorrectSound } from '../utils/sound';
 import { QuestionExplanation } from './QuestionExplanation';
+import { RichText } from './RichText';
 
 interface WeaknessViewProps {
   questions: Question[];
@@ -173,7 +174,9 @@ export function WeaknessView({
             </button>
           </div>
 
-          <div className="question-text">{q.questionText}</div>
+          <div className="question-text">
+            <RichText text={q.questionText} />
+          </div>
 
           <div className="choice-list">
             {q.choices.map((choice, idx) => {
@@ -192,7 +195,9 @@ export function WeaknessView({
                   onClick={() => handleSelect(choiceIdx)}
                 >
                   <span className="choice-num">{CHOICE_LABELS[idx]}</span>
-                  <span>{choice}</span>
+                  <span>
+                    <RichText text={choice} />
+                  </span>
                 </button>
               );
             })}
@@ -331,9 +336,13 @@ export function WeaknessView({
                       )}
                     </div>
                     <div style={{ fontSize: 13.5 }}>
-                      {q.questionText.length > 72
-                        ? `${q.questionText.slice(0, 72)}…`
-                        : q.questionText}
+                      <RichText
+                        text={
+                          q.questionText.length > 72
+                            ? `${q.questionText.slice(0, 72)}…`
+                            : q.questionText
+                        }
+                      />
                     </div>
                   </div>
 

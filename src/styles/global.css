@@ -1120,3 +1120,311 @@ button {
   padding: 40px 20px;
   color: var(--text-secondary);
 }
+
+/* ==========================================================================
+   RichText（化学式・指数・添字の安全レンダリング）
+   ========================================================================== */
+
+sub.rt-sub,
+sup.rt-sup {
+  font-size: 0.74em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  font-weight: inherit;
+}
+
+sup.rt-sup {
+  top: -0.45em;
+}
+
+sub.rt-sub {
+  bottom: -0.22em;
+}
+
+/* ==========================================================================
+   要点暗記資料：スマホ最適化カード＆コンパクト表（Galaxy S23 Ultra等 360〜412px対応）
+   ========================================================================== */
+
+.guide-toolbar {
+  gap: 8px;
+}
+
+.guide-mode-switch {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.guide-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.guide-mode-btn.active {
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-mobile-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.guide-mobile-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 13px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.guide-mobile-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guide-mobile-card-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.guide-qty-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.guide-qty-label {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.guide-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.guide-spec-item {
+  background: var(--bg-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+
+.guide-spec-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.guide-spec-value {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.guide-spec-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.guide-mobile-section {
+  min-width: 0;
+}
+
+.guide-mobile-note {
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.guide-suit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.guide-suit-cell {
+  background: var(--bg-subtle);
+  border-radius: 8px;
+  padding: 7px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* コンパクト一覧表＆左端固定列 */
+.data-table-compact {
+  font-size: 12.5px;
+  min-width: 580px;
+}
+
+.data-table-compact.guide-table-extinguishers {
+  min-width: 480px;
+}
+
+.data-table-compact th,
+.data-table-compact td {
+  padding: 8px 9px;
+}
+
+.data-table-compact .sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-surface);
+  box-shadow: 2px 0 6px rgba(15, 20, 30, 0.06);
+  max-width: 126px;
+}
+
+.data-table-compact th.sticky-col {
+  z-index: 2;
+  background: var(--bg-subtle);
+}
+
+@media (max-width: 768px) {
+  .guide-mobile-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .data-table-compact {
+    font-size: 11.5px;
+    min-width: 520px;
+  }
+
+  .data-table-compact.guide-table-extinguishers {
+    min-width: 440px;
+  }
+
+  .data-table-compact th,
+  .data-table-compact td {
+    padding: 7px 6px;
+  }
+
+  .data-table-compact .sticky-col {
+    max-width: 96px;
+    font-size: 11.5px;
+    word-break: break-word;
+  }
+
+  .suit-badge {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-area {
+    padding: calc(var(--mobile-header-height) + 12px) 10px
+      calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 18px);
+  }
+
+  .page-header {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .card {
+    padding: 14px 12px;
+  }
+
+  .question-box {
+    padding: 16px 13px;
+  }
+
+  .question-text {
+    font-size: 15.5px;
+    line-height: 1.7;
+  }
+
+  .choice-btn {
+    padding: 11px 11px;
+    font-size: 13.5px;
+    gap: 9px;
+  }
+
+  .tab-btn {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+
+  .guide-mobile-card {
+    padding: 11px;
+    gap: 8px;
+  }
+
+  .guide-mobile-card-title {
+    font-size: 13.5px;
+  }
+
+  .guide-spec-grid {
+    gap: 6px;
+  }
+
+  .guide-spec-item {
+    padding: 6px 8px;
+  }
+
+  .guide-spec-value {
+    font-size: 12px;
+  }
+
+  .red-sheet-cell {
+    padding: 3px 6px;
+  }
+}

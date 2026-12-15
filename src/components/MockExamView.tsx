@@ -28,6 +28,7 @@ import {
 } from '../utils/analytics';
 import { playIncorrectSound, playPassFanfare } from '../utils/sound';
 import { QuestionExplanation } from './QuestionExplanation';
+import { RichText } from './RichText';
 
 interface MockExamViewProps {
   questions: Question[];
@@ -325,7 +326,9 @@ export function MockExamView({
             </button>
           </div>
 
-          <div className="question-text">{q.questionText}</div>
+          <div className="question-text">
+            <RichText text={q.questionText} />
+          </div>
 
           <div className="choice-list">
             {q.choices.map((choice, idx) => {
@@ -344,7 +347,9 @@ export function MockExamView({
                   }
                 >
                   <span className="choice-num">{CHOICE_LABELS[idx]}</span>
-                  <span>{choice}</span>
+                  <span>
+                    <RichText text={choice} />
+                  </span>
                 </button>
               );
             })}
@@ -617,9 +622,13 @@ export function MockExamView({
                     </strong>
                     <span className="badge">{SUBJECT_META[q.subject].shortName}</span>
                     <span style={{ fontSize: 13.5, flex: 1 }}>
-                      {q.questionText.length > 56
-                        ? `${q.questionText.slice(0, 56)}…`
-                        : q.questionText}
+                      <RichText
+                        text={
+                          q.questionText.length > 56
+                            ? `${q.questionText.slice(0, 56)}…`
+                            : q.questionText
+                        }
+                      />
                     </span>
                   </div>
 
@@ -646,7 +655,7 @@ export function MockExamView({
                 {expanded && (
                   <div style={{ marginTop: 12 }}>
                     <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 8 }}>
-                      {q.questionText}
+                      <RichText text={q.questionText} />
                     </div>
                     <QuestionExplanation question={q} selectedIndex={selectedIndex} />
                   </div>

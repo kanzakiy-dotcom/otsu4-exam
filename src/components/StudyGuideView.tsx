@@ -6,23 +6,27 @@ import {
   Eye,
   EyeOff,
   Flame,
+  LayoutGrid,
   Scale,
   Search,
   Sparkles,
+  Table2,
 } from 'lucide-react';
 import { SUBJECT_META } from '../constants/exam';
 import type { ExtinguisherSuitability, StudyGuideData } from '../types/exam';
+import { RichText } from './RichText';
 
 interface StudyGuideViewProps {
   guide: StudyGuideData;
 }
 
 type GuideTab = 'substances' | 'extinguishers' | 'calculations' | 'laws';
+type TableDisplayMode = 'card' | 'table';
 
 /**
  * 要点まとめ資料画面（これ一つで暗記できる資料集）
- * ①第4類品名・性状比較表（赤シート風・暗記隠しモードON/OFF＆個別クリック表示）
- * ②消火設備・消火剤適合表
+ * ①第4類品名・性状比較（スマホ最適化カード／コンパクト一覧表切替＋赤シート暗記モード）
+ * ②消火設備・消火剤適合（スマホ最適化カード／コンパクト一覧表切替＋赤シート暗記モード）
  * ③計算問題の解き方ガイド
  * ④最新法令ポイント＆語呂合わせチートシート
  */
@@ -32,6 +36,10 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
   const [revealedCells, setRevealedCells] = useState<Set<string>>(new Set());
   const [openSolutions, setOpenSolutions] = useState<Set<string>>(new Set());
   const [searchText, setSearchText] = useState<string>('');
+  // スマホ幅（Galaxy S23 Ultra等）では横スクロール不要のカード表示を初期選択、PCでは一覧表を初期選択
+  const [displayMode, setDisplayMode] = useState<TableDisplayMode>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 768 ? 'card' : 'table',
+  );
 
   const toggleRevealCell = (cellKey: string) => {
     if (!redSheetMode) return;
@@ -86,10 +94,11 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
     );
   }, [guide.mnemonics, query]);
 
-  /** 赤シート対象セルのレンダリングヘルパー */
+  /** 赤シート対象セルのレンダリングヘルパー（文字列は自動でRichText変換） */
   const renderMaskCell = (cellKey: string, content: React.ReactNode) => {
+    const rendered = typeof content === 'string' ? <RichText text={content} /> : content;
     if (!redSheetMode) {
-      return <span>{content}</span>;
+      return <span>{rendered}</span>;
     }
     const isRevealed = revealedCells.has(cellKey);
     return (
@@ -106,10 +115,39 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
         }}
         title={isRevealed ? 'タップで再度隠す' : 'タップして答えを表示'}
       >
-        {content}
+        {rendered}
       </span>
     );
   };
+
+  /** タブ①②共通：表示形式切替バー（スマホカード／コンパクト表） */
+  const renderDisplayModeToggle = () => (
+    <div className="row-between guide-toolbar">
+      <div className="guide-mode-switch" role="group" aria-label="表示形式の切替">
+        <button
+          type="button"
+          className={`guide-mode-btn ${displayMode === 'card' ? 'active' : ''}`}
+          onClick={() => setDisplayMode('card')}
+        >
+          <LayoutGrid size={14} />
+          <span>スマホカード</span>
+        </button>
+        <button
+          type="button"
+          className={`guide-mode-btn ${displayMode === 'table' ? 'active' : ''}`}
+          onClick={() => setDisplayMode('table')}
+        >
+          <Table2 size={14} />
+          <span>コンパクト表</span>
+        </button>
+      </div>
+      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+        {displayMode === 'card'
+          ? '横スクロール不要で1件ずつ暗記できます'
+          : '左端を固定したコンパクト表で横比較できます'}
+      </span>
+    </div>
+  );
 
   return (
     <div className="stack">
@@ -161,7 +199,7 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
             fontWeight: 700,
           }}
         >
-          赤シート暗記モードON中：赤く隠れた箇所をクリック／タップすると個別に答えが表示されます！
+          赤シート暗記モードON中：赤く隠れた箇所をタップすると個別に答えが表示されます！
         </div>
       )}
 
@@ -172,136 +210,274 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
           className={`tab-btn ${activeTab === 'substances' ? 'active' : ''}`}
           onClick={() => setActiveTab('substances')}
         >
-          <Flame size={15} /> ①第4類 品名・性状比較表
+          <Flame size={15} /> ①第4類 比較
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'extinguishers' ? 'active' : ''}`}
           onClick={() => setActiveTab('extinguishers')}
         >
-          <BookOpen size={15} /> ②消火設備・消火剤適合表
+          <BookOpen size={15} /> ②消火設備
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'calculations' ? 'active' : ''}`}
           onClick={() => setActiveTab('calculations')}
         >
-          <Calculator size={15} /> ③計算問題の解き方
+          <Calculator size={15} /> ③計算ガイド
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === 'laws' ? 'active' : ''}`}
           onClick={() => setActiveTab('laws')}
         >
-          <Scale size={15} /> ④最新法令＆語呂合わせ
+          <Scale size={15} /> ④法令＆語呂
         </button>
       </div>
 
-      {/* ① 第4類品名・性状比較表 */}
+      {/* ① 第4類品名・性状比較 */}
       {activeTab === 'substances' && (
-        <section className="stack">
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>品名区分</th>
-                  <th>指定数量</th>
-                  <th>引火点基準</th>
-                  <th>発火点目安</th>
-                  <th>水溶性・比重</th>
-                  <th>代表物質</th>
-                  <th>試験の暗記ポイント</th>
-                </tr>
-              </thead>
-              <tbody>
-                {guide.substances.map((row) => (
-                  <tr key={row.id}>
-                    <td style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{row.categoryName}</td>
-                    <td style={{ whiteSpace: 'nowrap', fontWeight: 800 }}>
-                      {renderMaskCell(`${row.id}-qty`, row.designatedQuantity)}
-                    </td>
-                    <td>{renderMaskCell(`${row.id}-fp`, row.flashPointRange)}</td>
-                    <td>{renderMaskCell(`${row.id}-ip`, row.ignitionPointRange)}</td>
-                    <td>
-                      <div>{renderMaskCell(`${row.id}-ws`, row.waterSolubility)}</div>
-                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                        液比重：{renderMaskCell(`${row.id}-sg`, row.specificGravity)}
+        <section className="stack" style={{ gap: 12 }}>
+          {renderDisplayModeToggle()}
+
+          {displayMode === 'card' ? (
+            <div className="guide-mobile-list">
+              {guide.substances.map((row) => (
+                <article key={row.id} className="guide-mobile-card">
+                  <div className="guide-mobile-card-head">
+                    <h3 className="guide-mobile-card-title">
+                      <RichText text={row.categoryName} />
+                    </h3>
+                    <span className="guide-qty-pill">
+                      <span className="guide-qty-label">指定数量</span>
+                      <strong>{renderMaskCell(`${row.id}-qty`, row.designatedQuantity)}</strong>
+                    </span>
+                  </div>
+
+                  <div className="guide-spec-grid">
+                    <div className="guide-spec-item">
+                      <span className="guide-spec-label">引火点基準</span>
+                      <div className="guide-spec-value">
+                        {renderMaskCell(`${row.id}-fp`, row.flashPointRange)}
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                        蒸気比重：{row.vaporDensity}
+                    </div>
+                    <div className="guide-spec-item">
+                      <span className="guide-spec-label">発火点目安</span>
+                      <div className="guide-spec-value">
+                        {renderMaskCell(`${row.id}-ip`, row.ignitionPointRange)}
                       </div>
-                    </td>
-                    <td>
+                    </div>
+                    <div className="guide-spec-item">
+                      <span className="guide-spec-label">水溶性</span>
+                      <div className="guide-spec-value">
+                        {renderMaskCell(`${row.id}-ws`, row.waterSolubility)}
+                      </div>
+                    </div>
+                    <div className="guide-spec-item">
+                      <span className="guide-spec-label">液比重 ／ 蒸気比重</span>
+                      <div className="guide-spec-value">
+                        <span>{renderMaskCell(`${row.id}-sg`, row.specificGravity)}</span>
+                        <span className="guide-spec-sub">
+                          {' '}
+                          ／ 蒸気 <RichText text={row.vaporDensity} />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="guide-mobile-section">
+                    <span className="guide-spec-label">代表物質</span>
+                    <div style={{ marginTop: 4 }}>
                       {renderMaskCell(
                         `${row.id}-ex`,
                         <div className="row" style={{ gap: 4 }}>
                           {row.examples.map((ex) => (
-                            <span key={ex} className="badge" style={{ fontSize: 11.5 }}>
-                              {ex}
+                            <span key={ex} className="badge" style={{ fontSize: 11 }}>
+                              <RichText text={ex} />
                             </span>
                           ))}
                         </div>,
                       )}
-                    </td>
-                    <td style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+                    </div>
+                  </div>
+
+                  <div className="guide-mobile-note">
+                    <span className="guide-spec-label">暗記ポイント</span>
+                    <div style={{ marginTop: 2 }}>
                       {renderMaskCell(`${row.id}-kp`, row.keyPoints)}
-                    </td>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="table-scroll">
+              <table className="data-table data-table-compact guide-table-substances">
+                <thead>
+                  <tr>
+                    <th className="sticky-col">品名区分</th>
+                    <th>指定数量</th>
+                    <th>引火点</th>
+                    <th>発火点</th>
+                    <th>水溶性・比重</th>
+                    <th>代表物質</th>
+                    <th>暗記ポイント</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-            ※ スマホでは表を左右にスクロールして全項目を確認できます。暗記テストには右上の「赤シート暗記モード」をご活用ください。
-          </div>
+                </thead>
+                <tbody>
+                  {guide.substances.map((row) => (
+                    <tr key={row.id}>
+                      <td className="sticky-col" style={{ fontWeight: 800 }}>
+                        <RichText text={row.categoryName} />
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap', fontWeight: 800 }}>
+                        {renderMaskCell(`${row.id}-qty`, row.designatedQuantity)}
+                      </td>
+                      <td>{renderMaskCell(`${row.id}-fp`, row.flashPointRange)}</td>
+                      <td>{renderMaskCell(`${row.id}-ip`, row.ignitionPointRange)}</td>
+                      <td>
+                        <div>{renderMaskCell(`${row.id}-ws`, row.waterSolubility)}</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 3 }}>
+                          液：{renderMaskCell(`${row.id}-sg`, row.specificGravity)}
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                          蒸気：<RichText text={row.vaporDensity} />
+                        </div>
+                      </td>
+                      <td>
+                        {renderMaskCell(
+                          `${row.id}-ex`,
+                          <div className="row" style={{ gap: 3 }}>
+                            {row.examples.map((ex) => (
+                              <span key={ex} className="badge" style={{ fontSize: 10.5, padding: '2px 6px' }}>
+                                <RichText text={ex} />
+                              </span>
+                            ))}
+                          </div>,
+                        )}
+                      </td>
+                      <td style={{ lineHeight: 1.55 }}>
+                        {renderMaskCell(`${row.id}-kp`, row.keyPoints)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       )}
 
-      {/* ② 消火設備・消火剤適合表 */}
+      {/* ② 消火設備・消火剤適合 */}
       {activeTab === 'extinguishers' && (
-        <section className="stack">
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>消火設備・消火剤</th>
-                  <th>種別</th>
-                  <th style={{ textAlign: 'center' }}>第4類（非水溶性）</th>
-                  <th style={{ textAlign: 'center' }}>第4類（水溶性）</th>
-                  <th style={{ textAlign: 'center' }}>電気火災</th>
-                  <th>主な消火作用</th>
-                  <th>ひっかけ注意・補足</th>
-                </tr>
-              </thead>
-              <tbody>
-                {guide.extinguishers.map((row) => (
-                  <tr key={row.id}>
-                    <td style={{ fontWeight: 800 }}>{row.name}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{row.category}</td>
-                    <td style={{ textAlign: 'center' }}>
-                      {renderMaskCell(
-                        `${row.id}-nw`,
-                        <SuitabilityBadge value={row.class4NonWaterSoluble} />,
-                      )}
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      {renderMaskCell(
-                        `${row.id}-w`,
-                        <SuitabilityBadge value={row.class4WaterSoluble} />,
-                      )}
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      {renderMaskCell(`${row.id}-e`, <SuitabilityBadge value={row.electricFire} />)}
-                    </td>
-                    <td>{renderMaskCell(`${row.id}-mech`, row.mechanism)}</td>
-                    <td style={{ fontSize: 12.5 }}>{row.notes}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <section className="stack" style={{ gap: 12 }}>
+          {renderDisplayModeToggle()}
 
-          <div className="row" style={{ gap: 12, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+          {displayMode === 'card' ? (
+            <div className="guide-mobile-list">
+              {guide.extinguishers.map((row) => (
+                <article key={row.id} className="guide-mobile-card">
+                  <div className="guide-mobile-card-head">
+                    <h3 className="guide-mobile-card-title">
+                      <RichText text={row.name} />
+                    </h3>
+                    <span className="badge">{row.category}</span>
+                  </div>
+
+                  <div className="guide-suit-grid">
+                    <div className="guide-suit-cell">
+                      <span className="guide-spec-label">第4類 非水溶性</span>
+                      <div>
+                        {renderMaskCell(
+                          `${row.id}-nw`,
+                          <SuitabilityBadge value={row.class4NonWaterSoluble} />,
+                        )}
+                      </div>
+                    </div>
+                    <div className="guide-suit-cell">
+                      <span className="guide-spec-label">第4類 水溶性</span>
+                      <div>
+                        {renderMaskCell(
+                          `${row.id}-w`,
+                          <SuitabilityBadge value={row.class4WaterSoluble} />,
+                        )}
+                      </div>
+                    </div>
+                    <div className="guide-suit-cell">
+                      <span className="guide-spec-label">電気火災</span>
+                      <div>
+                        {renderMaskCell(
+                          `${row.id}-e`,
+                          <SuitabilityBadge value={row.electricFire} />,
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="guide-mobile-section">
+                    <span className="guide-spec-label">主な消火作用</span>
+                    <div className="guide-spec-value" style={{ marginTop: 2 }}>
+                      {renderMaskCell(`${row.id}-mech`, row.mechanism)}
+                    </div>
+                  </div>
+
+                  <div className="guide-mobile-note">
+                    <span className="guide-spec-label">ひっかけ注意・補足</span>
+                    <div style={{ marginTop: 2 }}>
+                      <RichText text={row.notes} />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="table-scroll">
+              <table className="data-table data-table-compact guide-table-extinguishers">
+                <thead>
+                  <tr>
+                    <th className="sticky-col">消火設備・消火剤</th>
+                    <th>種別</th>
+                    <th style={{ textAlign: 'center' }}>非水溶</th>
+                    <th style={{ textAlign: 'center' }}>水溶性</th>
+                    <th style={{ textAlign: 'center' }}>電気</th>
+                    <th>主な消火作用</th>
+                    <th>ひっかけ注意・補足</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {guide.extinguishers.map((row) => (
+                    <tr key={row.id}>
+                      <td className="sticky-col" style={{ fontWeight: 800 }}>
+                        <RichText text={row.name} />
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{row.category}</td>
+                      <td style={{ textAlign: 'center' }}>
+                        {renderMaskCell(
+                          `${row.id}-nw`,
+                          <SuitabilityBadge value={row.class4NonWaterSoluble} />,
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        {renderMaskCell(
+                          `${row.id}-w`,
+                          <SuitabilityBadge value={row.class4WaterSoluble} />,
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        {renderMaskCell(`${row.id}-e`, <SuitabilityBadge value={row.electricFire} />)}
+                      </td>
+                      <td>{renderMaskCell(`${row.id}-mech`, row.mechanism)}</td>
+                      <td>
+                        <RichText text={row.notes} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="row" style={{ gap: 10, fontSize: 12, color: 'var(--text-secondary)' }}>
             <span>
               <strong>◎</strong>：極めて有効
             </span>
@@ -329,7 +505,9 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                   <div className="row" style={{ gap: 8 }}>
                     <span className="badge badge-accent">{calc.frequency}</span>
                     <span className="badge">{SUBJECT_META[calc.subject].shortName}</span>
-                    <h2 style={{ margin: 0, fontSize: 17 }}>{calc.title}</h2>
+                    <h2 style={{ margin: 0, fontSize: 16.5 }}>
+                      <RichText text={calc.title} />
+                    </h2>
                   </div>
                 </div>
 
@@ -350,7 +528,7 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                   </div>
                   {calc.formulaNote && (
                     <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4 }}>
-                      {calc.formulaNote}
+                      <RichText text={calc.formulaNote} />
                     </div>
                   )}
                 </div>
@@ -360,7 +538,9 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                   <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 6 }}>解き方の手順</div>
                   <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 1.7 }}>
                     {calc.steps.map((step, i) => (
-                      <li key={i}>{step}</li>
+                      <li key={i}>
+                        <RichText text={step} />
+                      </li>
                     ))}
                   </ol>
                 </div>
@@ -383,7 +563,9 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                       {isOpen ? '途中式と答えを隠す' : '途中式と答えを見る'}
                     </button>
                   </div>
-                  <p style={{ margin: 0, fontSize: 14 }}>{calc.exampleProblem}</p>
+                  <p style={{ margin: 0, fontSize: 14 }}>
+                    <RichText text={calc.exampleProblem} />
+                  </p>
 
                   {isOpen && (
                     <div
@@ -395,11 +577,13 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                     >
                       <ul style={{ margin: '0 0 8px', paddingLeft: 18, fontSize: 13.5 }}>
                         {calc.exampleSolution.map((line, i) => (
-                          <li key={i}>{line}</li>
+                          <li key={i}>
+                            <RichText text={line} />
+                          </li>
                         ))}
                       </ul>
                       <div style={{ fontWeight: 900, color: 'var(--pass-color)', fontSize: 15 }}>
-                        答え：{calc.exampleAnswer}
+                        答え：<RichText text={calc.exampleAnswer} />
                       </div>
                     </div>
                   )}
@@ -414,7 +598,7 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                     />
                     <div>
                       <strong style={{ color: 'var(--warn-color)' }}>よくあるミス・注意点：</strong>
-                      {calc.pitfalls.join(' ／ ')}
+                      <RichText text={calc.pitfalls.join(' ／ ')} />
                     </div>
                   </div>
                 )}
@@ -459,10 +643,14 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
               {filteredLawTopics.map((topic) => (
                 <article key={topic.id} className="card stack" style={{ gap: 10 }}>
                   <div className="row-between">
-                    <strong style={{ fontSize: 15 }}>{topic.title}</strong>
+                    <strong style={{ fontSize: 15 }}>
+                      <RichText text={topic.title} />
+                    </strong>
                     {topic.badge && <span className="badge badge-accent">{topic.badge}</span>}
                   </div>
-                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700 }}>{topic.summary}</p>
+                  <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700 }}>
+                    <RichText text={topic.summary} />
+                  </p>
                   <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.65 }}>
                     {topic.details.map((d, idx) => (
                       <li key={idx}>{renderMaskCell(`${topic.id}-d-${idx}`, d)}</li>
@@ -478,7 +666,7 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                     }}
                   >
                     <strong>試験での狙われどころ：</strong>
-                    {topic.examTip}
+                    <RichText text={topic.examTip} />
                   </div>
                 </article>
               ))}
@@ -497,7 +685,9 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                 <article key={item.id} className="card stack" style={{ gap: 8 }}>
                   <div className="row-between">
                     <span className="badge badge-pe">{item.category}</span>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{item.target}</span>
+                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                      <RichText text={item.target} />
+                    </span>
                   </div>
                   <div
                     style={{
@@ -514,7 +704,7 @@ export function StudyGuideView({ guide }: StudyGuideViewProps) {
                   </div>
                   {item.note && (
                     <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                      ※ {item.note}
+                      ※ <RichText text={item.note} />
                     </div>
                   )}
                 </article>
